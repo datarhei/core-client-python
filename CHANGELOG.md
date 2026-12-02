@@ -7,6 +7,7 @@ Changelog
 -   Add `zonepattern` to the local and cluster process list endpoints, including proper query encoding; `$default` selects processes in the default zone
 -   Allow process and input/output IDs to be omitted so Core can generate them; process options and reference can also be omitted
 -   Allow JSON `null` values in process configuration metadata
+-   Exclude the local `scripts` directory from built distributions
 
 ## 2.16.0
 

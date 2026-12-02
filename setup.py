@@ -41,7 +41,7 @@ setup(
     ],
     python_requires=">=3.11",
     keywords="datarhei mediacore core rest client http httpx asyncio pydantic",
-    packages=find_packages(exclude=["tests*"]),
+    packages=find_packages(exclude=["tests*", "scripts*"]),
     setup_requires=["pytest-runner"],
     install_requires=install_requirements,
     tests_require=tests_requirements,
