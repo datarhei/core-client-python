@@ -1,6 +1,13 @@
 Changelog
 ---------
 
+## 2.17.0
+
+-   Add `ProcessConfig.zone` so the Core `vod` process zone is retained in responses and sent when creating or updating a process
+-   Add `zonepattern` to the local and cluster process list endpoints, including proper query encoding; `$default` selects processes in the default zone
+-   Allow process and input/output IDs to be omitted so Core can generate them; process options and reference can also be omitted
+-   Allow JSON `null` values in process configuration metadata
+
 ## 2.16.0
 
 Adds query parameters that existing endpoints were missing. Earlier OpenAPI syncs compared

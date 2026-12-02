@@ -549,7 +549,7 @@ The same alias API, applied to the whole cluster.
 -   `GET` /api/v3/cluster/process
 
     ```python
-    v3_cluster_process_get_list(domain: str = "", filter: str = "", reference: str = "", id: str = "", idpattern: str = "", refpattern: str = "", domainpattern: str = "")
+    v3_cluster_process_get_list(domain: str = "", filter: str = "", reference: str = "", id: str = "", idpattern: str = "", refpattern: str = "", ownerpattern: str = "", domainpattern: str = "", zonepattern: str = "")
     ```
 
 -   `POST` /api/v3/cluster/process
@@ -770,7 +770,7 @@ The same alias API, applied to the whole cluster.
 -   `GET` /api/v3/process
 
     ```python
-    v3_process_get_list(domain: str = "", filter: str = "", reference: str = "", id: str = "", idpattern: str = "", refpattern: str = "", domainpattern: str = "")
+    v3_process_get_list(domain: str = "", filter: str = "", reference: str = "", id: str = "", idpattern: str = "", refpattern: str = "", ownerpattern: str = "", domainpattern: str = "", zonepattern: str = "")
     ```
 
 -   `POST` /api/v3/process
@@ -1140,6 +1140,11 @@ put_process = client.v3_process_put(id="my_proc", config=ProcessConfig(
 ))
 print(put_process)
 ```
+
+For Core versions with zones, set `zone="my-zone"` on `ProcessConfig` when
+creating or updating a process. Filter local or cluster process lists with
+`zonepattern="my-zone"`; use `zonepattern="$default"` for the default zone.
+Core can generate the process, input, and output IDs when they are omitted.
 
 ### Pydantic model exports:
 -   `model.dict()` exports model to dict

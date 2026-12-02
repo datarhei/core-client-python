@@ -24,5 +24,5 @@ class ProcessConfigIO(BaseModel):
 
     address: str
     cleanup: list[ProcessConfigIOCleanup] | None = None
-    id: str
+    id: str = ""
     options: list[str] | None = None

@@ -1,5 +1,5 @@
-from pydantic import BaseModel
-from typing import List, Optional, Union
+from pydantic import BaseModel, Field
+from typing import Any, List, Optional, Union
 
 from . import ProcessConfigIO, ProcessConfigLimit, ProcessConfigType
 
@@ -44,14 +44,14 @@ class ProcessConfig(BaseModel):
     """
 
     autostart: bool = True
-    id: str
+    id: str | None = None
     input: list[ProcessConfigIO]
     limits: ProcessConfigLimit | None = None
-    options: list[str]
+    options: list[str] = Field(default_factory=list)
     output: list[ProcessConfigIO]
     reconnect: bool = True
     reconnect_delay_seconds: int = 60
-    reference: str
+    reference: str = ""
     stale_timeout_seconds: int = 10
     scheduler: str | None = None
     runtime_duration_seconds: int | None = None
@@ -60,7 +60,8 @@ class ProcessConfig(BaseModel):
     binary: str | None = None
     domain: str | None = None
     owner: str | None = None
-    metadata: dict[str, str | dict | list | int | float | bool] | None = None
+    zone: str | None = None
+    metadata: dict[str, Any] | None = None
 
     class ConfigDict:
         use_enum_values = True

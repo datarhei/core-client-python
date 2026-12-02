@@ -1,4 +1,5 @@
 import httpx
+from urllib.parse import quote_plus
 from ._http import execute_async, execute_sync
 from pydantic import TypeAdapter, validate_call
 
@@ -20,6 +21,7 @@ def _build_request(
     domainpattern: str = "",
     retries: int = None,
     timeout: float = None,
+    zonepattern: str = "",
 ):
     """_summary_
     Args:
@@ -31,14 +33,16 @@ def _build_request(
         refpattern (str): Glob pattern for references
         ownerpattern (str): Glob pattern for owners
         domainpattern (str): Glob pattern for domains
+        zonepattern (str): Glob pattern for zones; $default selects the default zone
     """
     if not retries:
         retries = client.retries
     if not timeout:
         timeout = client.timeout
+    zone_query = f"&zonepattern={quote_plus(zonepattern)}" if zonepattern else ""
     return {
         "method": "get",
-        "url": f"{client.base_url}/api/v3/cluster/process?domain={domain}&filter={filter}&reference={reference}&id={id}&idpattern={idpattern}&refpattern={refpattern}&ownerpattern={ownerpattern}&domainpattern={domainpattern}",
+        "url": f"{client.base_url}/api/v3/cluster/process?domain={domain}&filter={filter}&reference={reference}&id={id}&idpattern={idpattern}&refpattern={refpattern}&ownerpattern={ownerpattern}&domainpattern={domainpattern}{zone_query}",
         "headers": client.headers,
         "timeout": timeout,
         "data": None,
