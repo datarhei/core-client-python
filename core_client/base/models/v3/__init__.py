@@ -25,7 +25,9 @@ from .process_progress_input import ProcessProgressInput
 from .process_progress_output import ProcessProgressOutput
 from .process_progress import ProcessProgress
 from .process_event import ProcessEvent
+from .media_event_file import MediaEventFile
 from .media_event import MediaEvent
+from .zone import Zone, ZoneInfo, ZoneResources
 
 from .graph_query import GraphQuery
 from .graph_response import GraphResponse
@@ -124,6 +126,7 @@ from .process_probe import ProcessProbe
 from .playout_status_io import PlayoutStatusIO
 from .playout_status_swap import PlayoutStatusSwap
 from .playout_status import PlayoutStatus
+from .playout_loop_command import PlayoutLoopCommand
 
 from .process_state_exec import ProcessStateExec
 from .process_state_order import ProcessStateOrder

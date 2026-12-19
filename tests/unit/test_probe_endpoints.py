@@ -70,3 +70,13 @@ def test_probe_stream_accepts_fractional_numbers():
     assert stream.fps == 29.97
     assert stream.bitrate_kbps == 128.5
     assert stream.duration_sec == 57261.914
+    assert stream.profile is None and stream.level is None and stream.sample_fmt is None
+    updated = ProcessProbeStream.model_validate(
+        {
+            **stream.model_dump(),
+            "profile": 100,
+            "level": 40,
+            "sample_fmt": "fltp",
+        }
+    )
+    assert (updated.profile, updated.level, updated.sample_fmt) == (100, 40, "fltp")

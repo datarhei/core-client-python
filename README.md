@@ -22,7 +22,8 @@ Requires Python 3.11+ and datarhei Core v16.10+.
     -   [Metadata](#metadata)
     -   [Metrics](#metrics)
     -   [Process](#process)
-    -   [Process Playout (commercial extention)](#process-playout-commercial-extention)
+    -   [Process Playout (commercial extension)](#process-playout-commercial-extension)
+    -   [Zones](#zones)
     -   [Report](#report)
     -   [RTMP](#rtmp)
     -   [Session](#session)
@@ -163,7 +164,7 @@ reconnect loop via `arefresh()`.
     ```python
     v3_events_post_media(type: str, glob: str = "")
     ```
-    *Model: [EventFilters](https://github.com/datarhei/core-client-python/blob/main/core_client/base/models/v3/event_filters.py)*
+    For the continuous response, use the async `v3_events_media_stream` below.
 
 #### Event streaming (async)
 
@@ -171,7 +172,8 @@ The event endpoints are **endless streams**. On the `AsyncClient` they are expos
 async generators that yield event by event (no read timeout). The default delivery is
 a lightweight `(event_type, data_str)` tuple — **no per-event validation** (a busy
 cluster emits thousands of events per second). Pass `model=` for typed events
-(`LogEvent` for the log streams, `ProcessEvent` for the process streams), or
+(`LogEvent` for the log streams, `ProcessEvent` for the process streams, and
+`MediaEvent` for the media stream), or
 `frame=False` for raw lines.
 
 Streaming methods (async only):
@@ -179,6 +181,7 @@ Streaming methods (async only):
 -   `v3_events_stream(filters=…, frame=True, model=None)` → `POST /api/v3/events`
 -   `v3_events_log_stream(filters=…)` → `POST /api/v3/events/log` (Core alias of `/api/v3/events`)
 -   `v3_events_process_stream(filters=…)` → `POST /api/v3/events/process`
+-   `v3_events_media_stream(type="mem", glob="/live/**", frame=True, model=None)` → `POST /api/v3/events/media/{type}`
 -   `v3_cluster_events_stream(filters=…)` → `POST /api/v3/cluster/events`
 -   `v3_cluster_events_log_stream(filters=…)` → `POST /api/v3/cluster/events/log` (Core alias of `/api/v3/cluster/events`)
 -   `v3_cluster_events_process_stream(filters=…)` → `POST /api/v3/cluster/events/process`
@@ -197,6 +200,22 @@ async def main():
         print(event_type, data)   # data is the raw JSON line (str)
 
 asyncio.run(main())
+```
+
+For media events, `type` selects the source (for example `mem` or `disk`), and
+`glob` optionally filters its paths. The stream begins with a `list` event and
+continues with changes; framed mode skips keepalives. Newer Core versions include
+`files` on list events, with each file's `name` and modification time `ts` in
+Unix milliseconds. Older versions provide `names` without `files`.
+
+```python
+from contextlib import aclosing
+from datarhei.mediacore.base.models.v3 import MediaEvent
+
+async def follow_media(client):
+    async with aclosing(client.v3_events_media_stream(type="mem", glob="/live/**", model=MediaEvent)) as events:
+        async for event_type, event in events:
+            print(event.action, event.names, event.files)
 ```
 
 For the log streams, `event` must name an existing component exactly (lowercased);
@@ -535,7 +554,7 @@ The same alias API, applied to the whole cluster.
 
 -   `GET` /api/v3/cluster/node/{id}/process
     ```python
-    v3_cluster_node_get_process_list(id: str, filter: str = "", reference: str = "", process_ids: str = "", idpattern: str = "", refpattern: str = "", ownerpattern: str = "", domainpattern: str = "")
+    v3_cluster_node_get_process_list(id: str, filter: str = "", reference: str = "", process_ids: str = "", idpattern: str = "", refpattern: str = "", ownerpattern: str = "", domainpattern: str = "", zonepattern: str = "")
     ```
     *`id` is the node; the comma separated process-id filter is `process_ids` (sent as the `id` query parameter).*
 
@@ -666,8 +685,15 @@ The same alias API, applied to the whole cluster.
 
 -   `GET` /api/v3/fs/{storage}/{path}
     ```python
-    v3_fs_get_file(storage: str, path: str)
+    v3_fs_get_file(storage: str, path: str, filename: str = "")
     ```
+
+-   `HEAD` /api/v3/fs/{storage}/{path}
+    ```python
+    v3_fs_get_file_exists(storage: str, path: str, filename: str = "")
+    ```
+
+    Both methods accept `filename` to set the response's `Content-Disposition` filename. The HEAD method returns the response headers.
 
 -   `PUT` /api/v3/fs/{storage}/{path}
     ```python
@@ -854,38 +880,41 @@ The same alias API, applied to the whole cluster.
     v3_process_get_state(id: str, domain: str = "")
     ```
 
-### Process Playout (commercial extention)
+### Process Playout (commercial extension)
 
--   `GET` /api/v3/process/{id}/playout/{input_id}/errorframe/encode
+The methods take a process `id`, an `input_id` and an optional `domain`. Cluster methods use
+`/api/v3/cluster/process/{id}/playout/{input_id}` and the local methods use
+`/api/v3/process/{id}/playout/{input_id}`.
 
-    ```python
-    v3_process_get_playout_input_errorframe_encode(id: str, input_id: str)
-    ```
+| Route suffix | Local method | Cluster method | Additional arguments |
+|---|---|---|---|
+| `GET /status` | `v3_process_get_playout_input_status` | `v3_cluster_process_get_playout_input_status` | |
+| `GET /keyframe/{input_name}` | `v3_process_get_playout_input_keyframe` | `v3_cluster_process_get_playout_input_keyframe` | `input_name` |
+| `POST /errorframe/{input_name}` | `v3_process_post_playout_input_errorframe_name` | `v3_cluster_process_post_playout_input_errorframe_name` | `input_name`, `image` (bytes) |
+| `GET /errorframe/encode` | `v3_process_get_playout_input_errorframe_encode` | `v3_cluster_process_get_playout_input_errorframe_encode` | |
+| `GET /reopen` | `v3_process_get_playout_input_reopen` | `v3_cluster_process_get_playout_input_reopen` | |
+| `PUT /loop` | `v3_process_put_playout_input_loop` | `v3_cluster_process_put_playout_input_loop` | `command` (`PlayoutLoopCommand`) |
 
--   `POST` /api/v3/process/{id}/playout/{input_id}/errorframe/{input_name}
-    ```python
-    v3_process_post_playout_input_errorframe_name(id: str, input_id: str, input_name: str)
-    ```
+Keyframes are returned as bytes. A loop command such as `{"command": "start", "timeout": 30}`
+starts a 30-second loop, and `{"command": "stop"}` stops it. A timeout of zero leaves
+the loop running until stopped. `PlayoutStatus.loop_end` is a Unix timestamp in seconds.
 
--   `GET` /api/v3/process/{id}/playout/{input_id}/keyframe/{input_name}
-    ```python
-    v3_process_get_playout_input_keyframe(id: str, input_id: str, input_name: str)
-    ```
+`v3_process_put_playout_input_stream` is available for older Core versions that expose `/stream`.
 
--   `GET` /api/v3/process/{id}/playout/{input_id}/reopen
-    ```python
-    v3_process_get_playout_input_reopen(id: str, input_id: str)
-    ```
+### Zones
 
--   `GET` /api/v3/process/{id}/playout/{input_id}/status
-    ```python
-    v3_process_get_playout_input_status(id: str, input_id: str)
-    ```
+Zones use `/api/v3/zone` and `/api/v3/cluster/zone`. Create and update requests take
+a `Zone` or a dict with its fields. Lists and detail responses contain `ZoneInfo`,
+which includes current usage and the process count. Use `id="$default"` to get or update the default zone.
+Creating, updating and deleting zones requires a Core superuser.
 
--   `PUT` /api/v3/process/{id}/playout/{input_id}/stream
-    ```python
-    v3_process_put_playout_input_stream(id: str, input_id: str)
-    ```
+| Operation | Local method | Cluster method |
+|---|---|---|
+| List | `v3_zone_get_list()` | `v3_cluster_zone_get_list()` |
+| Get | `v3_zone_get(id=…)` | `v3_cluster_zone_get(id=…)` |
+| Create | `v3_zone_post(zone=…)` | `v3_cluster_zone_post(zone=…)` |
+| Update limits | `v3_zone_put(id=…, zone=…)` | `v3_cluster_zone_put(id=…, zone=…)` |
+| Delete | `v3_zone_delete(id=…)` | `v3_cluster_zone_delete(id=…)` |
 
 ### Report
 
@@ -1145,6 +1174,11 @@ For Core versions with zones, set `zone="my-zone"` on `ProcessConfig` when
 creating or updating a process. Filter local or cluster process lists with
 `zonepattern="my-zone"`; use `zonepattern="$default"` for the default zone.
 Core can generate the process, input, and output IDs when they are omitted.
+
+On newer Core versions, output cleanup rules can specify
+`ProcessConfigIOCleanup(filesystem="mem", pattern="/foo_*.ts")`. The combined form
+`ProcessConfigIOCleanup(pattern="mem:/foo_*.ts")` also works and is the form Core
+currently returns in responses.
 
 ### Pydantic model exports:
 -   `model.dict()` exports model to dict

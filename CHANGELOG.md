@@ -1,6 +1,18 @@
 Changelog
 ---------
 
+## 2.18.0
+
+-   Add the async `v3_events_media_stream` for media events, with optional glob filtering and typed `MediaEvent` parsing
+-   Add `MediaEvent.files` and `MediaEventFile` for per-file modification times in list events, while retaining support for older Core versions
+-   Preserve the optional `filesystem` field in process cleanup requests and keep support for combined `filesystem:pattern` rules
+-   Add local and cluster zone management and the `zonepattern` filter for a cluster node's process list
+-   Add local and cluster playout loop control, cluster playout methods, and loop fields on `PlayoutStatus`. Return keyframes as bytes and accept binary error frame uploads
+-   Add `filename` to filesystem GET and HEAD requests and retain `profile`, `level` and `sample_fmt` in probe results
+
+Playout error frame uploads now take the binary image in the `image` argument.
+Keyframe calls return image bytes, and successful commands with an empty response return `None`.
+
 ## 2.17.0
 
 -   Add `ProcessConfig.zone` so the Core `vod` process zone is retained in responses and sent when creating or updating a process

@@ -1,3 +1,5 @@
+"""Legacy playout route for Core versions that still expose `/stream`."""
+
 import httpx
 from ._http import execute_async, execute_sync
 from pydantic import TypeAdapter, validate_call

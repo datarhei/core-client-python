@@ -32,3 +32,17 @@ async def execute_async(client, request, retries):
     transport = httpx.AsyncHTTPTransport(retries=retries)
     async with httpx.AsyncClient(transport=transport, http2=True) as httpx_client:
         return await httpx_client.request(**request)
+
+
+def endpoint_handlers(build_request, build_response):
+    """Run the same request builder and response parser from both clients."""
+
+    def sync(client, **kwargs):
+        request, retries = build_request(client, **kwargs)
+        return build_response(execute_sync(client, request, retries))
+
+    async def asyncio(client, **kwargs):
+        request, retries = build_request(client, **kwargs)
+        return build_response(await execute_async(client, request, retries))
+
+    return sync, asyncio

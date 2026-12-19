@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 import httpx
 from ._http import execute_async, execute_sync
 from pydantic import TypeAdapter, validate_call
@@ -13,14 +15,18 @@ def _build_request(
     path: str,
     retries: int = None,
     timeout: float = None,
+    filename: str = "",
 ):
     if not retries:
         retries = client.retries
     if not timeout:
         timeout = client.timeout
+    url = f"{client.base_url}/api/v3/fs/{storage}/{path}"
+    if filename:
+        url += "?" + urlencode({"filename": filename})
     return {
         "method": "get",
-        "url": f"{client.base_url}/api/v3/fs/{storage}/{path}",
+        "url": url,
         "headers": client.headers,
         "timeout": timeout,
         "data": None,

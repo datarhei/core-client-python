@@ -1,4 +1,5 @@
 import asyncio
+from contextlib import aclosing
 import httpx
 import functools
 import importlib
@@ -492,8 +493,9 @@ class AsyncClient(Client):
                     retries=self.retries,
                     timeout=self.timeout,
                 )
-                async for item in function(client=client, **kwargs):
-                    yield item
+                async with aclosing(function(client=client, **kwargs)) as stream:
+                    async for item in stream:
+                        yield item
 
             return agen()
 

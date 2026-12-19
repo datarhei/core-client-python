@@ -35,7 +35,10 @@ class ProcessProbeStream(BaseModel):
     index: int
     language: str
     layout: str
+    level: int | None = None
     pix_fmt: str
+    profile: int | None = None
+    sample_fmt: str | None = None
     sampling_hz: int
     stream: int
     type: str
